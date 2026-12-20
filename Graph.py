@@ -39,7 +39,7 @@ class graph:
     return 0.6 * s_musica + 0.25 * s_impulsividad + 0.15 * s_sociabilidad
   
  def conectarPorAfinidad(self, umbral=0.2):
-        usuarios = self.obtenerVertices()
+        usuarios = self.obtenerVertices() 
         for i in range(len(usuarios)):
             for j in range(i + 1, len(usuarios)):
                 a, b = usuarios[i], usuarios[j]
