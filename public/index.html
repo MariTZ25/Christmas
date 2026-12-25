@@ -96,6 +96,29 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 @media(max-width:640px){.grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;aspect-ratio:auto}.tile{min-height:150px}.tile.big{grid-row:auto;grid-column:span 2}.opts{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.shop{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.cf{display:none}.tile{transition:none}}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.rg{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:16px;width:100%;align-items:start}
+.figbox{background:var(--steel);border-radius:22px;padding:10px;color:#373d3b;position:sticky;top:8px}
+.figbox svg{width:100%;display:block}
+.cap{font-family:Fraunces,serif;font-weight:900;color:#373d3b;text-align:center;min-height:22px;padding:2px 6px 6px}
+.slot{background:var(--lilac);border-radius:16px;padding:10px 12px;color:#373d3b;text-align:left;margin-bottom:10px}
+.sh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.so{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:8px}
+.op{display:flex;flex-direction:column;gap:4px}
+.op>button{border:0;border-radius:14px;padding:8px 10px;background:var(--cream);color:#373d3b;cursor:pointer;font:400 14px Marcellus,serif;display:flex;flex-direction:column;align-items:center;gap:2px}
+.op>button:disabled{opacity:.6;cursor:default}
+.op.cur>button{background:var(--gold);color:var(--cream)}
+.op.mine>button{outline:3px solid var(--deep)}
+.op .buy{background:var(--deep);color:var(--cream);font-family:Fraunces,serif;font-weight:900;border-radius:99px}
+.pk{font-size:12px;text-align:center}
+.ppl{display:flex;flex-wrap:wrap;gap:10px}
+.pp{background:var(--cream);border-radius:14px;padding:8px 12px;font-size:14px;color:#373d3b}
+.wh{width:min(100%,360px)}
+.wh svg{width:100%;display:block}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:#373d3b;color:#fdf3dd;padding:12px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){.rg{grid-template-columns:1fr}.figbox{position:static}}
+
 </style>
 </head>
 <body>
@@ -111,17 +134,20 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 
 <section class="s auth on" id="reg">
 <h1>Registro</h1>
-<label for="ru">Usuario</label><div class="fld"><input id="ru" autocomplete="username"></div>
-<label for="rp">Contraseña</label><div class="fld"><input id="rp" type="password" autocomplete="new-password"><button class="eye" type="button" data-eye="rp" aria-label="Mostrar contraseña"><svg viewBox="0 0 32 32"><use href="#eye"/></svg></button></div>
-<button class="p" data-go="menu" data-user="ru">Crear</button>
+<label for="ru">Usuario</label><div class="fld"><input id="ru" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false"></div>
+<label for="rp">Contraseña</label><div class="fld"><input id="rp" type="password" autocomplete="new-password" maxlength="100"><button class="eye" type="button" data-eye="rp" aria-label="Mostrar contraseña"><svg viewBox="0 0 32 32"><use href="#eye"/></svg></button></div>
+<span class="small">Usuario: 3 a 20 letras, números, punto o guion bajo. Contraseña: mínimo 6 caracteres.</span>
+<button class="p" id="rbtn">Crear</button>
+<div class="msg" id="rgm" role="alert"></div>
 <span class="small">¿Ya tienes una cuenta? prueba <a data-go="login">Inicio de Sesión</a></span>
 </section>
 
 <section class="s auth" id="login">
 <h1>Iniciar Sesión</h1>
-<label for="lu">Usuario</label><div class="fld"><input id="lu" autocomplete="username"></div>
-<label for="lp">Contraseña</label><div class="fld"><input id="lp" type="password" autocomplete="current-password"><button class="eye" type="button" data-eye="lp" aria-label="Mostrar contraseña"><svg viewBox="0 0 32 32"><use href="#eye"/></svg></button></div>
-<button class="p" data-go="menu" data-user="lu">Crear</button>
+<label for="lu">Usuario</label><div class="fld"><input id="lu" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false"></div>
+<label for="lp">Contraseña</label><div class="fld"><input id="lp" type="password" autocomplete="current-password" maxlength="100"><button class="eye" type="button" data-eye="lp" aria-label="Mostrar contraseña"><svg viewBox="0 0 32 32"><use href="#eye"/></svg></button></div>
+<button class="p" id="lbtn">Entrar</button>
+<div class="msg" id="lgm" role="alert"></div>
 <span class="small">¿No tienes una cuenta? prueba <a data-go="reg">Registro</a></span>
 </section>
 
@@ -129,7 +155,7 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 <div class="grid">
 <button class="tile l big" data-go="crear"><svg viewBox="0 0 100 100"><path d="M24 10c0-4 4-6 7-4l56 36c3 2 3 6 0 8L31 90c-3 2-7 0-7-4z"/></svg>Nueva<br>Ronda</button>
 <button class="tile g" data-go="perfil"><svg viewBox="0 0 100 100"><path d="M50 4l6 10-4 4 14 24-8 2 16 26-10 2 14 22H22l14-22-10-2 16-26-8-2 14-24-4-4z"/></svg>Perfil</button>
-<button class="tile g" data-go="tienda"><svg viewBox="0 0 100 100"><path d="M18 40h56v26c0 14-10 24-28 24S18 80 18 66zM74 46h8c6 0 8 6 6 12s-8 10-14 10zM30 34c0-14 12-20 22-14 10-4 20 4 18 14z"/></svg>Tienda</button>
+<button class="tile g" data-go="ruleta"><svg viewBox="0 0 100 100"><path d="M50 6a44 44 0 100 88 44 44 0 000-88zm0 8v36L18 36A36 36 0 0150 14zm0 36l32-14a36 36 0 01-6 38zm0 0l26 24A36 36 0 0150 86zm0 0L24 74a36 36 0 01-6-38z"/></svg>Ruleta</button>
 <button class="tile g" data-go="galeria"><svg viewBox="0 0 100 100"><path d="M48 96c0-30 2-50 14-80 2 10 0 22-6 36 8-6 16-8 24-8-4 10-14 16-24 20 0 10 0 20-2 32zM28 46c8 0 12 6 12 12s-6 10-12 10-10-6-10-12 4-10 10-10z"/></svg>Galería</button>
 <button class="tile g" data-go="stats"><svg viewBox="0 0 100 100"><path d="M46 4h8v10c22 4 34 22 34 42 0 24-16 40-38 40S12 80 12 56c0-20 12-38 34-42z"/></svg>Estadísticas</button>
 <button class="tile l" data-go="amigos"><svg viewBox="0 0 100 100"><use href="#deer"/></svg>Amigos</button>
@@ -138,17 +164,17 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 </section>
 
 <section class="s" id="crear">
-<div class="row"><label class="t">Nombre:</label><input class="pill" id="nm" aria-label="Nombre"></div>
+<p style="margin:0;font-size:20px">Jugarás como <b class="who disp"></b></p>
 <button class="p" id="bc">Crear</button>
-<div class="msg" id="cm"></div>
+<div class="msg" id="cm" role="alert"></div>
 <span class="small">¿Tienes un código? <a data-go="unirse">Unirse a una ronda</a></span>
 </section>
 
 <section class="s" id="unirse">
-<div class="row"><label class="t">Nombre:</label><input class="pill" id="nm2" aria-label="Nombre"></div>
+<p style="margin:0;font-size:20px">Jugarás como <b class="who disp"></b></p>
 <div class="row"><label class="t">Código:</label><input class="pill" id="cd" aria-label="Código" maxlength="8" autocapitalize="characters"></div>
 <button class="p" id="bj">Unirse</button>
-<div class="msg" id="jm"></div>
+<div class="msg" id="jm" role="alert"></div>
 </section>
 
 <section class="s" id="lobby">
@@ -185,7 +211,7 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 </section>
 
 <section class="s" id="stats"></section>
-<section class="s" id="tienda"></section>
+<section class="s" id="ruleta"></section>
 <section class="s" id="galeria"></section>
 <section class="s" id="perfil"></section>
 <section class="s" id="amigos"></section>
@@ -193,174 +219,287 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 
 </main>
 <div class="cf" id="cf" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Versión en JavaScript de la clase graph de Graph.py, adaptada a las rondas del juego. */
+(function (root) {
+  var UMBRAL = 0.2;                 // igual que conectarPorAfinidad(umbral=0.2)
+  var PESOS = [0.6, 0.25, 0.15];    // música, impulsividad, sociabilidad (como en afinidad)
+  var POR_BANCO = 2;                // preguntas por banco (PER_BANK en server.js)
+
+  function Graph() { this.vertices = Object.create(null); this.datos = Object.create(null); }
+  Graph.prototype.agregarVertice = function (v, datos) {
+    if (!(v in this.vertices)) { this.vertices[v] = Object.create(null); this.datos[v] = datos || {}; }
+  };
+  Graph.prototype.agregarArista = function (a, b, peso) {
+    if (a in this.vertices && b in this.vertices) { this.vertices[a][b] = peso; this.vertices[b][a] = peso; }
+  };
+  Graph.prototype.obtenerVertices = function () { return Object.keys(this.vertices); };
+  Graph.prototype.obtenerPeso = function (a, b) { return this.vertices[a][b] || 0; };
+  Graph.prototype.coincidencias = function (a, b) {
+    var x = this.datos[a], y = this.datos[b], n = 0;
+    for (var k in x) if (x[k] === y[k]) n++;
+    return n;
+  };
+  // Las respuestas llegan en orden: q0-q1 música, q2-q3 impulsividad, q4-q5 sociabilidad.
+  Graph.prototype.afinidad = function (a, b) {
+    var x = this.datos[a], y = this.datos[b], total = 0;
+    PESOS.forEach(function (peso, banco) {
+      for (var i = 0; i < POR_BANCO; i++) {
+        var k = "q" + (banco * POR_BANCO + i);
+        if (x[k] !== undefined && x[k] === y[k]) total += peso / POR_BANCO;
+      }
+    });
+    return Math.round(total * 1000) / 1000;
+  };
+  Graph.prototype.conectarPorAfinidad = function (umbral) {
+    if (umbral === undefined) umbral = UMBRAL;
+    var u = this.obtenerVertices();
+    for (var i = 0; i < u.length; i++)
+      for (var j = i + 1; j < u.length; j++) {
+        var w = this.afinidad(u[i], u[j]);
+        if (w >= umbral) this.agregarArista(u[i], u[j], w);
+      }
+  };
+  // Amigo(s) más cercano(s): solo el mayor peso. Si varios lo comparten, van todos.
+  Graph.prototype.masCercanos = function (v) {
+    var vecinos = this.vertices[v] || {}, lista = Object.keys(vecinos);
+    var max = Math.max.apply(null, lista.map(function (x) { return vecinos[x]; }));
+    return lista.filter(function (x) { return vecinos[x] === max; });
+  };
+
+  root.Graph = Graph;
+  if (typeof module !== "undefined") module.exports = Graph;
+})(this);
+</script>
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)},all=function(s){return document.querySelectorAll(s)};
-var timer,KEY="xmas-v1";
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var D={games:[],coins:0,own:[],eq:{hat:"",scarf:"",gl:"",cane:""},photos:[],me:{user:"",name:"",email:"",bio:"",linked:false},friends:[],inbox:[{from:"Equipo Christmas",t:"¡Bienvenido! Juega rondas para ganar monedas y vestir a tu muñeco de nieve.",d:Date.now()}],sent:[]};
-var S=D;
-try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign({},D,JSON.parse(raw))}}catch(x){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(x){return false}}
-function coins(){$("#hc").textContent="🪙 "+S.coins}
-
-var ITEMS=[
-{id:"h1",n:"Gorro navideño",p:30,slot:"hat"},{id:"h2",n:"Sombrero de copa",p:50,slot:"hat"},
-{id:"s1",n:"Bufanda roja",p:20,slot:"scarf"},{id:"s2",n:"Bufanda mostaza",p:20,slot:"scarf"},
-{id:"g1",n:"Gafas redondas",p:25,slot:"gl"},{id:"c1",n:"Bastón de dulce",p:15,slot:"cane"}];
-function snow(q){
- var x='<svg viewBox="0 0 200 250" role="img" aria-label="Muñeco de nieve">';
- x+='<circle cx="100" cy="188" r="58" fill="#fdf3dd" stroke="#aabac9" stroke-width="3"/><circle cx="100" cy="120" r="42" fill="#fdf3dd" stroke="#aabac9" stroke-width="3"/><circle cx="100" cy="66" r="30" fill="#fdf3dd" stroke="#aabac9" stroke-width="3"/>';
- x+='<circle cx="90" cy="60" r="3.5" fill="#373d3b"/><circle cx="110" cy="60" r="3.5" fill="#373d3b"/><path d="M100 66l22 5-22 5z" fill="#cb962e"/><path d="M88 80q12 8 24 0" stroke="#373d3b" stroke-width="2.5" fill="none"/>';
- x+='<circle cx="100" cy="112" r="4" fill="#caaacd"/><circle cx="100" cy="130" r="4" fill="#caaacd"/><circle cx="100" cy="180" r="4" fill="#caaacd"/><circle cx="100" cy="200" r="4" fill="#caaacd"/>';
- if(q.cane)x+='<path d="M158 230V130q0-16 14-16" stroke="#fff" stroke-width="7" fill="none"/><path d="M158 220V130q0-16 14-16" stroke="#c0392b" stroke-width="7" fill="none" stroke-dasharray="8 8"/>';
- if(q.scarf=="s1"||q.scarf=="s2"){var c=q.scarf=="s1"?"#c0392b":"#cb962e";x+='<rect x="62" y="90" width="76" height="14" rx="7" fill="'+c+'"/><rect x="110" y="98" width="14" height="38" rx="5" fill="'+c+'"/>'}
- if(q.gl)x+='<g fill="none" stroke="#373d3b" stroke-width="2.5"><circle cx="90" cy="60" r="9"/><circle cx="110" cy="60" r="9"/><path d="M99 60h2"/></g>';
- if(q.hat=="h1")x+='<path d="M70 46Q100-12 130 46z" fill="#c0392b"/><rect x="68" y="42" width="64" height="10" rx="5" fill="#fff"/><circle cx="100" cy="-2" r="7" fill="#fff"/>';
- if(q.hat=="h2")x+='<rect x="76" y="2" width="48" height="42" fill="#373d3b"/><rect x="66" y="42" width="68" height="9" rx="4" fill="#373d3b"/><rect x="76" y="30" width="48" height="7" fill="#cb962e"/>';
- return x+'</svg>';
-}
-function back(t){return '<button class="back" data-go="menu">← Menú</button><h1>'+t+'</h1>'}
-function fmt(n){return n}
-var R={
-stats:function(){
- var now=new Date(),g=S.games.map(function(t){return new Date(t)}),wk=0,mo=0,yr=0,by=[];
- for(var i=0;i<12;i++)by.push(0);
- g.forEach(function(d){
-  if(now-d<6048e5)wk++;
-  if(d.getFullYear()==now.getFullYear()){yr++;by[d.getMonth()]++;if(d.getMonth()==now.getMonth())mo++}
- });
- var mx=Math.max.apply(null,by.concat([1])),M=["E","F","M","A","M","J","J","A","S","O","N","D"];
- return back("Estadísticas")+'<div class="cards"><div class="stat"><b>'+wk+'</b>Esta semana</div><div class="stat"><b>'+mo+'</b>Este mes</div><div class="stat"><b>'+yr+'</b>Este año</div></div>'+
- '<div class="panel"><h3>Partidas por mes ('+now.getFullYear()+')</h3><div class="bars" role="img" aria-label="Partidas por mes">'+by.map(function(v,i){return '<div><small>'+v+'</small><span style="height:'+(v/mx*100)+'%"></span>'+M[i]+'</div>'}).join("")+'</div><small>Total jugadas: '+S.games.length+' · Cada partida suma 10 monedas.</small></div>';
-},
-tienda:function(){
- return back("Tienda")+'<p class="disp" style="color:var(--gold);font-size:24px;margin:0">🪙 '+S.coins+' monedas</p><div class="shop"><div class="snow">'+snow(S.eq)+'</div><div class="items">'+
- ITEMS.map(function(it){
-  var own=S.own.indexOf(it.id)>-1,on=S.eq[it.slot]==it.id,b;
-  if(!own)b='<button data-buy="'+it.id+'"'+(S.coins<it.p?" disabled":"")+'>Comprar · 🪙 '+it.p+'</button>';
-  else b='<button class="'+(on?"on":"")+'" data-eq="'+it.id+'">'+(on?"Quitar":"Poner")+'</button>';
-  return '<div class="it"><b class="disp">'+it.n+'</b>'+b+'</div>';
- }).join("")+'</div></div><p class="small">Gana monedas jugando rondas: 10 por partida.</p>';
-},
-galeria:function(){
- return back("Galería")+'<div class="panel"><h3>Fotos familiares ('+S.photos.length+'/8)</h3><label class="p" style="display:inline-block;text-align:center;background:var(--gold);color:var(--cream);border-radius:99px;padding:12px 24px;cursor:pointer;font-family:Fraunces,serif;font-weight:900"><input type="file" id="up" accept="image/*" multiple hidden>Subir fotos</label><div class="msg" id="gm"></div></div>'+
- (S.photos.length?'<div class="photos">'+S.photos.map(function(p,i){return '<figure><img src="'+p+'" alt="Foto familiar '+(i+1)+'"><button data-del="'+i+'" aria-label="Eliminar foto">✕</button></figure>'}).join("")+'</div>':'<div class="empty">Aún no hay fotos. Sube algunas de tu familia para verlas aquí.</div>');
-},
-perfil:function(){
- var m=S.me;
- return back("Perfil")+'<div class="panel form"><label for="pn">Nombre</label><input id="pn" value="'+e(m.name)+'"><label for="pu">Usuario</label><input id="pu" value="'+e(m.user)+'"><label for="pb">Sobre mí</label><textarea id="pb">'+e(m.bio)+'</textarea><button class="p" id="ps">Guardar cambios</button><div class="msg" id="pm"></div></div>'+
- '<div class="panel gold form"><h3>Correo</h3><label for="pe">Correo electrónico</label><input id="pe" type="email" value="'+e(m.email)+'" placeholder="tu@correo.com"><button class="p alt" id="pc">'+(m.linked?"Desconectar correo":"Conectar correo")+'</button><div class="msg" id="pem">'+(m.linked?"Correo conectado: "+e(m.email):"")+'</div></div>';
-},
-amigos:function(){
- return back("Amigos")+'<div class="panel form"><label for="fu">Agregar amigo por usuario</label><input id="fu" placeholder="usuario"><button class="p" id="fa">Agregar</button><div class="msg" id="fm"></div></div>'+
- (S.friends.length?S.friends.map(function(f,i){return '<div class="li"><span class="av"><svg viewBox="0 0 100 100"><use href="#deer"/></svg></span><span class="gr disp">'+e(f)+'</span><button data-note="'+i+'" aria-label="Enviar nota">🎁</button><button data-rm="'+i+'" aria-label="Quitar amigo">✕</button></div>'}).join(""):'<div class="empty">Todavía no tienes amigos agregados.</div>');
-},
-regalos:function(){
- var fr=S.friends.map(function(f){return '<option>'+e(f)+'</option>'}).join("");
- return back("Regalos")+'<div class="panel form"><h3>Escribir una nota</h3>'+(S.friends.length?'<label for="rt">Para</label><select id="rt">'+fr+'</select><label for="rn">Nota</label><textarea id="rn" maxlength="280"></textarea><button class="p" id="rs">Enviar nota</button><div class="msg" id="rm"></div>':'<p>Agrega amigos primero para poder enviarles notas.</p>')+'</div>'+
- '<div class="panel"><h3>Recibidas</h3>'+S.inbox.map(function(n){return '<div class="note"><b>'+e(n.from)+'</b><br>'+e(n.t)+'<br><small>'+new Date(n.d).toLocaleDateString("es")+'</small></div>'}).join("")+'</div>'+
- (S.sent.length?'<div class="panel"><h3>Enviadas</h3>'+S.sent.map(function(n){return '<div class="note"><b>Para '+e(n.to)+'</b><br>'+e(n.t)+'</div>'}).join("")+'</div>':'');
-}};
-var SUB=["stats","tienda","galeria","perfil","amigos","regalos"];
-function bind(id){
- var s=$("#"+id);
- all("#"+id+" [data-go]").forEach(function(el){el.addEventListener("click",function(){go(el.getAttribute("data-go"))})});
- function on(sel,fn){var el=s.querySelector(sel);if(el)el.addEventListener("click",fn)}
- s.querySelectorAll("[data-buy]").forEach(function(b){b.addEventListener("click",function(){
-  var it=ITEMS.filter(function(i){return i.id==b.getAttribute("data-buy")})[0];
-  if(S.coins>=it.p){S.coins-=it.p;S.own.push(it.id);S.eq[it.slot]=it.id;save();render(id)}})});
- s.querySelectorAll("[data-eq]").forEach(function(b){b.addEventListener("click",function(){
-  var it=ITEMS.filter(function(i){return i.id==b.getAttribute("data-eq")})[0];
-  S.eq[it.slot]=S.eq[it.slot]==it.id?"":it.id;save();render(id)})});
- var up=s.querySelector("#up");
- if(up)up.addEventListener("change",function(){
-  var fs=[].slice.call(up.files),m=$("#gm");
-  fs.forEach(function(f){
-   if(S.photos.length>=8){m.textContent="Máximo 8 fotos.";return}
-   var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
-    var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
-    c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    if(S.photos.length>=8)return;
-    S.photos.push(c.toDataURL("image/jpeg",.78));
-    if(!save()){S.photos.pop();m.textContent="No hay espacio para más fotos."}else render("galeria")};
-    im.src=r.result};r.readAsDataURL(f)});
- });
- s.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){S.photos.splice(+b.getAttribute("data-del"),1);save();render(id)})});
- on("#ps",function(){S.me.name=$("#pn").value.trim();S.me.user=$("#pu").value.trim();S.me.bio=$("#pb").value.trim();save();$("#pm").textContent="Cambios guardados."});
- on("#pc",function(){
-  var m=$("#pem");
-  if(S.me.linked){S.me.linked=false;save();render(id);return}
-  var v=$("#pe").value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){m.textContent="Escribe un correo válido.";return}
-  S.me.email=v;S.me.linked=true;save();render(id)});
- on("#fa",function(){
-  var v=$("#fu").value.trim().replace(/^@/,""),m=$("#fm");
-  if(!v){m.textContent="Escribe un usuario.";return}
-  if(S.friends.indexOf(v)>-1){m.textContent="Ya es tu amigo.";return}
-  S.friends.push(v);save();render(id)});
- s.querySelectorAll("[data-rm]").forEach(function(b){b.addEventListener("click",function(){S.friends.splice(+b.getAttribute("data-rm"),1);save();render(id)})});
- s.querySelectorAll("[data-note]").forEach(function(b){b.addEventListener("click",function(){go("regalos");var sel=$("#rt");if(sel)sel.selectedIndex=+b.getAttribute("data-note")})});
- on("#rs",function(){
-  var t=$("#rn").value.trim(),m=$("#rm");
-  if(!t){m.textContent="Escribe algo primero.";return}
-  S.sent.unshift({to:$("#rt").value,t:t,d:Date.now()});save();render(id)});
-}
-function render(id){$("#"+id).innerHTML=R[id]();bind(id);coins()}
-function go(id){
- clearInterval(timer);
- all(".s").forEach(function(s){s.classList.toggle("on",s.id===id)});
- $("#cf").innerHTML="";
- if(R[id])render(id);
- if(id==="crear")$("#nm").value=$("#nm").value||S.me.name||"";
- if(id==="unirse")$("#nm2").value=$("#nm2").value||S.me.name||"";
- var h=$("#hc");h.hidden=["login","reg"].indexOf(id)>-1;h.textContent="🪙 "+S.coins;
- window.scrollTo(0,0);
-}
-all(".s:not(.sub) [data-go]").forEach(function(el){el.addEventListener("click",function(){
- var n=el.getAttribute("data-name"),u=el.getAttribute("data-user");
- if(n&&$("#"+n).value.trim())S.me.name=$("#"+n).value.trim();
- if(u&&$("#"+u).value.trim())S.me.user=$("#"+u).value.trim();
- save();go(el.getAttribute("data-go"));
-})});
-all("[data-eye]").forEach(function(b){b.addEventListener("click",function(){
- var i=$("#"+b.getAttribute("data-eye"));i.type=i.type==="password"?"text":"password";
-})});
-
-var QS=[];
-/* ===== GRAFO: reemplaza estas dos funciones por tu propio algoritmo =====
-   ids: lista de jugadores. ans[id]["q0"..]: índice de opción elegida.
-   buildGraph devuelve W[a][b] = peso de la arista entre a y b.
-   closest devuelve el id del amigo más cercano de "id". */
-function buildGraph(ids,ans){
- var W={};
- ids.forEach(function(a){W[a]={};ids.forEach(function(b){
-  if(a===b)return;var w=0;
-  for(var q=0;q<QS.length;q++){var x=ans[a]&&ans[a]["q"+q],y=ans[b]&&ans[b]["q"+q];if(x!==undefined&&x===y)w++}
-  W[a][b]=w})});
- return W;
-}
-function closest(W,id){var best=null,bw=-1;for(var k in (W[id]||{}))if(W[id][k]>bw){bw=W[id][k];best=k}return best}
-
-/* ===== Partida en línea (WebSocket) ===== */
-var ws=null,uid=null,G=null,game=null,players={},answers={},curQ=-2,seen="",rec=false,pend="cm";
-function msg(id,t){var m=$("#"+id);if(m)m.textContent=t}
-var AV='<span class="av"><svg viewBox="0 0 100 100"><use href="#deer"/></svg></span>';
+var timer,rtimer,rend=0,TKEY="xmas-token",ME=null,PH=[],POSE=[],ws=null,TOKEN="",cur="reg",pend="rgm",tt;
+var QS=[],G=null,game=null,players={},answers={},curQ=-2,seen="";
+var RG=null,RS=null,rseen="";
+try{TOKEN=localStorage.getItem(TKEY)||""}catch(x){}
+function msg(id,t){var m=$("#"+id);if(m)m.textContent=t||""}
+function toast(t){var b=$("#toast");b.textContent=t;b.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){b.classList.remove("on")},4000)}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function reset(){clearInterval(timer);G=null;game=null;players={};answers={};curQ=-2;seen="";rec=false}
-function leave(silent){if(G)send({t:"leave"});reset();if(!silent)go("menu")}
+function coins(){var h=$("#hc");h.hidden=!ME||cur==="reg"||cur==="login";if(ME)h.textContent="🪙 "+ME.coins}
+function resetRound(){clearInterval(timer);G=null;game=null;players={};answers={};curQ=-2;seen=""}
+function resetRul(){clearInterval(rtimer);RG=null;RS=null;rseen=""}
+
+/* ===== Conexión ===== */
 function conn(){return new Promise(function(ok,no){
  if(ws&&ws.readyState===1)return ok();
  var w=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host);ws=w;
- w.onopen=ok;w.onerror=function(){no()};
+ w.onopen=function(){if(TOKEN)w.send(JSON.stringify({t:"resume",token:TOKEN}));ok()};
+ w.onerror=function(){no()};
  w.onmessage=function(m){var d;try{d=JSON.parse(m.data)}catch(x){return}on(d)};
- w.onclose=function(){if(ws===w&&G){reset();go("crear");msg("cm","Se perdió la conexión con la ronda.")}};
+ w.onclose=function(){if(ws===w){ws=null;if(G||RG){resetRound();resetRul();toast("Se perdió la conexión.");if(ME)go("menu")}}};
 })}
 function on(d){
- if(d.t==="hello")uid=d.id;
- else if(d.t==="err")msg(pend,d.m);
- else if(d.t==="state")apply(d.s);
+ var t=d.t;
+ if(t==="auth"){
+  if(d.ok===false){TOKEN="";try{localStorage.removeItem(TKEY)}catch(x){}return}
+  if(d.token){TOKEN=d.token;try{localStorage.setItem(TKEY,TOKEN)}catch(x){}}
+  ME=d.me;PH=d.photos||[];
+  if(cur==="reg"||cur==="login"){["ru","rp","lu","lp"].forEach(function(i){$("#"+i).value=""});go("menu")}else coins();
+ }
+ else if(t==="autherr"||t==="err")msg(pend,d.m);
+ else if(t==="me"){ME=d.me;coins();var a=document.activeElement;
+  if(R[cur]&&cur!=="ruleta"&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$("#"+cur).contains(a)))render(cur)}
+ else if(t==="photos"){PH=d.photos;if(cur==="galeria")render("galeria")}
+ else if(t==="toast")toast(d.m);
+ else if(t==="state")apply(d.s);
+ else if(t==="rstate")rapply(d.s);
 }
+async function authGo(kind){
+ var reg=kind==="reg",u=$(reg?"#ru":"#lu").value.trim(),p=$(reg?"#rp":"#lp").value,m=reg?"rgm":"lgm";
+ pend=m;
+ if(!u||!p){msg(m,"Escribe tu usuario y contraseña.");return}
+ msg(m,"Conectando…");
+ try{await conn()}catch(x){msg(m,"No se pudo conectar con el servidor.");return}
+ send({t:reg?"reg":"login",u:u,p:p});
+}
+$("#rbtn").addEventListener("click",function(){authGo("reg")});
+$("#lbtn").addEventListener("click",function(){authGo("login")});
+["rp","lp"].forEach(function(i){$("#"+i).addEventListener("keydown",function(ev){if(ev.key==="Enter")authGo(i==="rp"?"reg":"login")})});
+function logout(){send({t:"logout",token:TOKEN});TOKEN="";try{localStorage.removeItem(TKEY)}catch(x){}ME=null;PH=[];resetRound();resetRul();go("login")}
+
+/* ===== Pantallas ===== */
+function back(t){return '<button class="back" data-go="menu">← Menú</button><h1>'+t+'</h1>'}
+var AV='<span class="av"><svg viewBox="0 0 100 100"><use href="#deer"/></svg></span>';
+function dt(n){return new Date(n).toLocaleDateString("es")}
+var R={
+stats:function(){
+ var now=new Date(),wk=0,mo=0,yr=0,by=[],i;for(i=0;i<12;i++)by.push(0);
+ ME.games.forEach(function(t){var d=new Date(t);
+  if(now-d<6048e5)wk++;
+  if(d.getFullYear()==now.getFullYear()){yr++;by[d.getMonth()]++;if(d.getMonth()==now.getMonth())mo++}});
+ var mx=Math.max.apply(null,by.concat([1])),M=["E","F","M","A","M","J","J","A","S","O","N","D"];
+ return back("Estadísticas")+'<div class="cards"><div class="stat"><b>'+wk+'</b>Esta semana</div><div class="stat"><b>'+mo+'</b>Este mes</div><div class="stat"><b>'+yr+'</b>Este año</div></div>'+
+ '<div class="panel"><h3>Partidas por mes ('+now.getFullYear()+')</h3><div class="bars" role="img" aria-label="Partidas por mes">'+by.map(function(v,i){return '<div><small>'+v+'</small><span style="height:'+(v/mx*100)+'%"></span>'+M[i]+'</div>'}).join("")+'</div><small>Total jugadas: '+ME.games.length+' · Cada partida suma 10 monedas.</small></div>';
+},
+galeria:function(){
+ return back("Galería")+'<div class="panel"><h3>Fotos familiares ('+PH.length+'/6)</h3><label class="p" style="display:inline-block;text-align:center;background:var(--gold);color:var(--cream);border-radius:99px;padding:12px 24px;cursor:pointer;font-family:Fraunces,serif;font-weight:900"><input type="file" id="up" accept="image/*" multiple hidden>Subir fotos</label><div class="msg" id="gm"></div></div>'+
+ (PH.length?'<div class="photos">'+PH.map(function(p,i){return '<figure><img src="'+p+'" alt="Foto familiar '+(i+1)+'"><button data-del="'+i+'" aria-label="Eliminar foto">✕</button></figure>'}).join("")+'</div>':'<div class="empty">Aún no hay fotos. Sube algunas de tu familia para verlas aquí.</div>');
+},
+perfil:function(){
+ var m=ME;
+ return back("Perfil")+'<div class="panel form"><p class="disp" style="margin:0">@'+e(m.u)+'</p><label for="pn">Nombre</label><input id="pn" maxlength="20" value="'+e(m.name)+'"><label for="pb">Sobre mí</label><textarea id="pb" maxlength="200">'+e(m.bio)+'</textarea><button class="p" id="ps">Guardar cambios</button><div class="msg" id="pm"></div></div>'+
+ '<div class="panel gold form"><h3>Correo</h3><label for="pe">Correo electrónico</label><input id="pe" type="email" value="'+e(m.email)+'" placeholder="tu@correo.com"><button class="p alt" id="pc">'+(m.linked?"Desconectar correo":"Conectar correo")+'</button><div class="msg" id="pem">'+(m.linked?"Correo conectado: "+e(m.email):"")+'</div></div>'+
+ '<button class="p alt" id="lo">Cerrar sesión</button>';
+},
+amigos:function(){
+ return back("Amigos")+'<div class="panel form"><label for="fu">Agregar amigo por usuario</label><input id="fu" placeholder="usuario" autocapitalize="none"><button class="p" id="fa">Agregar</button><div class="msg" id="fm"></div></div>'+
+ (ME.friends.length?ME.friends.map(function(f,i){return '<div class="li">'+AV+'<span class="gr disp">'+e(f)+'</span><button data-note="'+i+'" aria-label="Enviar nota">🎁</button><button data-rm="'+i+'" aria-label="Quitar amigo">✕</button></div>'}).join(""):'<div class="empty">Todavía no tienes amigos agregados.</div>');
+},
+regalos:function(){
+ var fr=ME.friends.map(function(f){return '<option>'+e(f)+'</option>'}).join("");
+ return back("Regalos")+'<div class="panel form"><h3>Escribir una nota</h3>'+(ME.friends.length?'<label for="rt">Para</label><select id="rt">'+fr+'</select><label for="rn">Nota</label><textarea id="rn" maxlength="280"></textarea><button class="p" id="rs">Enviar nota</button><div class="msg" id="rm" role="alert"></div>':'<p>Agrega amigos primero para poder enviarles notas.</p>')+'</div>'+
+ '<div class="panel"><h3>Recibidas</h3>'+ME.inbox.map(function(n){return '<div class="note"><b>'+e(n.name||n.from)+'</b><br>'+e(n.t)+'<br><small>'+dt(n.d)+'</small></div>'}).join("")+'</div>'+
+ (ME.sent.length?'<div class="panel"><h3>Enviadas</h3>'+ME.sent.map(function(n){return '<div class="note"><b>Para '+e(n.to)+'</b><br>'+e(n.t)+'<br><small>'+dt(n.d)+'</small></div>'}).join("")+'</div>':'');
+},
+ruleta:function(){return ruletaHTML()}
+};
+
+/* ===== Ruleta de poses ===== */
+function liveIds(){return RS.players.filter(function(p){return !p.gone}).map(function(p){return p.id})}
+function nameOf(id){var p=RS&&RS.players.filter(function(x){return x.id===id})[0];return p?p.name:id}
+function wheel(ids){
+ var n=ids.length,seg=360/n,cols=["#cb962e","#caaacd","#c8d1d9","#cfa0cc"],h='<svg viewBox="0 0 320 330" role="img" aria-label="Ruleta con los nombres de los jugadores"><g id="wg" style="transform-origin:160px 160px">';
+ ids.forEach(function(id,i){
+  var a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,m=(i+.5)*seg,nm=nameOf(id);if(nm.length>11)nm=nm.slice(0,10)+"…";
+  h+='<path d="M160 160L'+(160+150*Math.cos(a0)).toFixed(1)+' '+(160+150*Math.sin(a0)).toFixed(1)+'A150 150 0 '+(seg>180?1:0)+' 1 '+(160+150*Math.cos(a1)).toFixed(1)+' '+(160+150*Math.sin(a1)).toFixed(1)+'Z" fill="'+cols[i%4]+'" stroke="#fdf3dd" stroke-width="3"/>';
+  h+='<text x="192" y="165" transform="rotate('+(m-90)+' 160 160)" font-size="14" fill="#373d3b" font-family="Fraunces,serif" font-weight="900">'+e(nm)+'</text>';
+ });
+ return h+'</g><circle cx="160" cy="160" r="16" fill="#373d3b"/><path d="M146 4h28l-14 30z" fill="#373d3b"/></svg>';
+}
+function limb(x,y,side,d,L1,L2,on){
+ var a=d[0]*Math.PI/180,b=d[1]*Math.PI/180,x1=x+side*L1*Math.sin(a),y1=y+L1*Math.cos(a),x2=x1+side*L2*Math.sin(b),y2=y1+L2*Math.cos(b);
+ return '<polyline points="'+x+','+y+' '+x1.toFixed(1)+','+y1.toFixed(1)+' '+x2.toFixed(1)+','+y2.toFixed(1)+'" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"'+(on?'':' opacity=".3" stroke-dasharray="1 10"')+'/>';
+}
+function fig(sl){
+ var P=sl||{};
+ function g(id){var s=P[id],def=POSE.filter(function(x){return x.id===id})[0];return s&&def?def.o[s.opt].d:null}
+ var hd=g("head"),aL=g("armL"),aR=g("armR"),lL=g("legL"),lR=g("legR"),on=!!hd,t=hd||[0,"smile"],mo;
+ if(t[1]==="o")mo='<circle cx="100" cy="58" r="4.5" fill="currentColor"/>';
+ else if(t[1]==="tongue")mo='<path d="M91 54q9 8 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><ellipse cx="100" cy="62" rx="4" ry="5" fill="#cf6f8a"/>';
+ else mo='<path d="M91 54q9 8 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 200 240" role="img" aria-label="Figura con la pose armada hasta ahora">'+
+  '<line x1="100" y1="68" x2="100" y2="150" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'+
+  limb(100,85,-1,aL||[10,5],34,34,!!aL)+limb(100,85,1,aR||[10,5],34,34,!!aR)+
+  limb(100,150,-1,lL||[6,0],40,38,!!lL)+limb(100,150,1,lR||[6,0],40,38,!!lR)+
+  '<g transform="rotate('+t[0]+' 100 68)"'+(on?'':' opacity=".4"')+'><circle cx="100" cy="48" r="20" fill="#fdf3dd" stroke="currentColor" stroke-width="4"/><circle cx="92" cy="43" r="2.6" fill="currentColor"/><circle cx="108" cy="43" r="2.6" fill="currentColor"/>'+mo+'</g></svg>';
+}
+function extraText(){var s=RS.slots.extra;if(!s)return "";var d=POSE.filter(function(x){return x.id==="extra"})[0];return d.o[s.opt].n}
+function ruletaHTML(){
+ var b='<button class="back" id="rlv">← Salir</button><h1>Ruleta de poses</h1>';
+ if(!RS)return '<button class="back" data-go="menu">← Menú</button><h1>Ruleta de poses</h1><div class="panel"><h3>Crear una ruleta</h3><p>La ruleta elige a un jugador al azar. Los demás pagan con sus monedas las partes de una pose y entre todos la arman. Quien salió en la ruleta tiene que hacerla.</p><button class="p" id="rcr">Crear ruleta</button></div><div class="panel form"><h3>Unirse con código</h3><input id="rcd" maxlength="8" placeholder="CÓDIGO" autocapitalize="characters" aria-label="Código"><button class="p" id="rjn">Unirse</button></div><div class="msg" id="rm" role="alert"></div><p class="small">Tus monedas: 🪙 '+ME.coins+'. Se ganan jugando rondas de preguntas.</p>';
+ var st=RS.status,host=RS.host===ME.u,me=RS.players.filter(function(p){return p.id===ME.u})[0]||{spent:0};
+ if(st==="lobby")return b+'<span class="small">Código de la ruleta</span><h1 class="code">'+e(RS.code)+'</h1><div class="pl">'+RS.players.map(function(p){return '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'+AV+'<span class="disp">'+e(p.name)+'</span></div>'}).join("")+'</div><h2>'+RS.players.length+' Jugadores</h2>'+(host?'<button class="p" id="rst"'+(RS.players.length<2?" disabled":"")+'>Girar la ruleta</button>':'')+'<div class="msg" id="rm" role="alert">'+(host?(RS.players.length<2?"Comparte el código para que se una al menos 1 persona más.":""):"Esperando a que el anfitrión gire la ruleta…")+'</div>';
+ if(st==="spin")return b+'<h2 id="sw">Girando…</h2><div class="wh" id="wh">'+wheel(liveIds())+'</div>';
+ var vic=RS.victim===ME.u,done=st==="done",avail=ME.coins-me.spent,mine=me.pick;
+ var h=b+'<h2>'+(done?'¡Pose lista! '+e(nameOf(RS.victim))+' la tiene que hacer':'Le tocó a '+e(nameOf(RS.victim))+(vic?' (¡eres tú!)':''))+'</h2>';
+ if(!done){
+  var faltan=RS.players.filter(function(p){return p.id!==RS.victim&&!p.gone&&!p.ready}).length;
+  h+='<p class="disp" style="margin:0">'+(vic?'Mira cómo arman tu pose':'Tus monedas disponibles: 🪙 '+avail)+' · Faltan '+faltan+' por responder</p>';
+  if(!vic)h+='<button class="p" id="rok"'+(me.ready?' disabled':'')+'>'+(me.ready?'Esperando a los demás…':'Listo')+'</button>';
+ }
+ h+='<div class="rg"><div><div class="figbox">'+fig(RS.slots)+'<div class="cap">'+e(extraText())+'</div></div></div><div>';
+ POSE.forEach(function(sl){
+  var c=RS.slots[sl.id];
+  h+='<div class="slot"><div class="sh"><b class="disp">'+e(sl.n)+'</b><small>'+(c?e(nameOf(c.by))+' pagó 🪙'+c.paid:'Libre')+'</small></div>';
+  if(done)h+='<div>'+(c?e(sl.o[c.opt].n):'<i>Sin comprar: la elige quien hace la pose</i>')+'</div>';
+  else h+='<div class="so">'+sl.o.map(function(o,i){
+   var isCur=c&&c.opt===i,cost=c?Math.max(c.paid+5,o.p):o.p,sel=mine&&mine.slot===sl.id&&mine.opt===i,pk=RS.players.filter(function(p){return p.id!==ME.u&&p.pick&&p.pick.slot===sl.id&&p.pick.opt===i}).map(function(p){return e(p.name)}).join(", ");
+   return '<div class="op'+(isCur?' cur':'')+(sel?' mine':'')+'"><button data-rp="'+sl.id+':'+i+'"'+(vic?' disabled':'')+'>'+e(o.n)+'<small>🪙 '+(isCur?c.paid:cost)+'</small></button>'+(pk?'<span class="pk">👀 '+pk+'</span>':'')+(sel&&!isCur&&!vic?'<button class="buy" data-rb="'+sl.id+':'+i+'">Comprar 🪙'+cost+'</button>':'')+'</div>';
+  }).join("")+'</div>';
+  h+='</div>';
+ });
+ h+='</div></div>';
+ if(!done)h+='<div class="panel"><h3>Jugadores</h3><div class="ppl">'+RS.players.map(function(p){var o=p.pick&&POSE.filter(function(x){return x.id===p.pick.slot})[0];return '<div class="pp"><b>'+e(p.name)+'</b>'+(p.id===RS.victim?' · hace la pose':' · gastó 🪙'+p.spent+(p.ready?' · ✅ listo':''))+(o&&p.id!==RS.victim?'<br>👀 '+e(o.n)+': '+e(o.o[p.pick.opt].n):'')+'</div>'}).join("")+'</div></div><div class="msg" id="rm" role="alert"></div>';
+ else h+=(host?'<button class="p" id="rnw">Girar de nuevo</button>':'<p class="small">Esperando a que el anfitrión gire de nuevo…</p>');
+ return h;
+}
+function doSpin(){
+ var ids=liveIds(),k=ids.indexOf(RS.victim),deg=2160-(k+.5)*(360/ids.length),g=$("#wg");
+ if(!g)return;
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)g.style.transform="rotate("+deg+"deg)";
+ else{g.style.transition="transform 5.2s cubic-bezier(.12,.6,.1,1)";requestAnimationFrame(function(){requestAnimationFrame(function(){g.style.transform="rotate("+deg+"deg)"})})}
+ setTimeout(function(){var h=$("#sw");if(h&&RS)h.textContent="¡Le tocó a "+nameOf(RS.victim)+"!"},5400);
+}
+function rapply(s){
+ msg("rm","");RG=s.code;RS=s;POSE=s.pose;
+ var st=s.status;
+ if(st==="spin"){if(rseen!=="spin"){rseen="spin";clearInterval(rtimer);go("ruleta");doSpin()}return}
+ if(st==="done")clearInterval(rtimer);
+ rseen=st;
+ if(cur!=="ruleta")go("ruleta");else render("ruleta");
+}
+function leaveRul(){if(RG)send({t:"rleave"});resetRul()}
+
+/* ===== Navegación y eventos ===== */
+function render(id){$("#"+id).innerHTML=R[id]();bind(id);coins()}
+function go(id){
+ clearInterval(timer);cur=id;
+ all(".s").forEach(function(s){s.classList.toggle("on",s.id===id)});
+ $("#cf").innerHTML="";
+ if(R[id])render(id);
+ if(ME)all(".who").forEach(function(w){w.textContent=ME.name});
+ coins();window.scrollTo(0,0);
+}
+function bind(id){
+ var s=$("#"+id);
+ all("#"+id+" [data-go]").forEach(function(el){el.addEventListener("click",function(){go(el.getAttribute("data-go"))})});
+ function on1(sel,fn){var el=s.querySelector(sel);if(el)el.addEventListener("click",fn)}
+ var up=s.querySelector("#up");
+ if(up)up.addEventListener("change",function(){
+  pend="gm";
+  [].slice.call(up.files).forEach(function(f){
+   var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+    var k=Math.min(1,560/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    send({t:"photo",data:c.toDataURL("image/jpeg",.7)})};
+    im.src=r.result};r.readAsDataURL(f)});
+ });
+ s.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){send({t:"delphoto",i:+b.getAttribute("data-del")})})});
+ on1("#ps",function(){pend="pm";send({t:"profile",name:$("#pn").value,bio:$("#pb").value,email:ME.email,linked:ME.linked})});
+ on1("#pc",function(){
+  pend="pem";var v=$("#pe").value.trim();
+  if(ME.linked){send({t:"profile",name:ME.name,bio:ME.bio,email:ME.email,linked:false});return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg("pem","Escribe un correo válido.");return}
+  send({t:"profile",name:ME.name,bio:ME.bio,email:v,linked:true})});
+ on1("#lo",logout);
+ on1("#fa",function(){pend="fm";send({t:"addfriend",u:$("#fu").value})});
+ s.querySelectorAll("[data-rm]").forEach(function(b){b.addEventListener("click",function(){send({t:"rmfriend",u:ME.friends[+b.getAttribute("data-rm")]})})});
+ s.querySelectorAll("[data-note]").forEach(function(b){b.addEventListener("click",function(){go("regalos");var sel=$("#rt");if(sel)sel.selectedIndex=+b.getAttribute("data-note")})});
+ on1("#rs",function(){pend="rm";send({t:"note",to:$("#rt").value,text:$("#rn").value})});
+ /* ruleta */
+ on1("#rcr",function(){pend="rm";send({t:"rcreate"})});
+ on1("#rjn",function(){pend="rm";var c=$("#rcd").value.trim().toUpperCase();if(!/^[A-Z0-9]{3,8}$/.test(c)){msg("rm","El código solo lleva letras y números.");return}send({t:"rjoin",code:c})});
+ on1("#rst",function(){pend="rm";send({t:"rstart"})});
+ on1("#rok",function(){pend="rm";send({t:"rready"})});
+ on1("#rnw",function(){send({t:"rnew"})});
+ on1("#rlv",function(){leaveRul();go("menu")});
+ s.querySelectorAll("[data-rp]").forEach(function(b){b.addEventListener("click",function(){var p=b.getAttribute("data-rp").split(":");pend="rm";send({t:"rpick",slot:p[0],opt:+p[1]})})});
+ s.querySelectorAll("[data-rb]").forEach(function(b){b.addEventListener("click",function(){var p=b.getAttribute("data-rb").split(":");pend="rm";send({t:"rbuy",slot:p[0],opt:+p[1]})})});
+}
+all("#reg [data-go],#login [data-go],#menu [data-go],#crear [data-go],#unirse [data-go]").forEach(function(el){el.addEventListener("click",function(){go(el.getAttribute("data-go"))})});
+all("[data-eye]").forEach(function(b){b.addEventListener("click",function(){
+ var i=$("#"+b.getAttribute("data-eye"));i.type=i.type==="password"?"text":"password";
+})});
+if(TOKEN)conn().catch(function(){});
+
+/* ===== GRAFO: la lógica está en graph.js ===== */
+function buildGraph(ids,ans){
+ var g=new Graph();
+ ids.forEach(function(id){g.agregarVertice(id,ans[id])});
+ g.conectarPorAfinidad();
+ return g;
+}
+
+/* ===== Rondas de preguntas ===== */
+function leave(silent){if(G)send({t:"leave"});resetRound();if(!silent)go("menu")}
 function apply(s){
  msg("cm","");msg("jm","");
  G=s.code;game=s;QS=s.questions;players={};s.players.forEach(function(p){players[p.id]=p});
@@ -371,35 +510,34 @@ function apply(s){
  else if(s.status==="done"&&seen!=="d"){seen="d";answers=s.answers||{};renderResult()}
 }
 $("#bc").addEventListener("click",async function(){
- var n=$("#nm").value.trim();if(!n){msg("cm","Escribe tu nombre.");return}
  pend="cm";msg("cm","Conectando…");
  try{await conn()}catch(x){msg("cm","No se pudo conectar con el servidor.");return}
- S.me.name=n;save();send({t:"create",name:n});
+ send({t:"create"});
 });
 $("#bj").addEventListener("click",async function(){
- var n=$("#nm2").value.trim(),c=$("#cd").value.trim().toUpperCase();
- if(!n||!c){msg("jm","Escribe tu nombre y el código.");return}
+ var c=$("#cd").value.trim().toUpperCase();
+ if(!c){msg("jm","Escribe el código.");return}
  if(!/^[A-Z0-9]{3,8}$/.test(c)){msg("jm","El código solo lleva letras y números.");return}
  pend="jm";msg("jm","Conectando…");
  try{await conn()}catch(x){msg("jm","No se pudo conectar con el servidor.");return}
- S.me.name=n;save();send({t:"join",name:n,code:c});
+ send({t:"join",code:c});
 });
 $("#lb").addEventListener("click",function(){leave(false)});
 $("#bs").addEventListener("click",function(){send({t:"start"})});
-$("#rb").addEventListener("click",function(){leave(true)});
+$("#rb").addEventListener("click",function(){leave(false)});
 function renderLobby(){
  $("#gcode").textContent=G||"";
  var ids=Object.keys(players);
  $("#lpl").innerHTML=ids.map(function(i){return '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'+AV+'<span class="disp">'+e(players[i].name)+'</span></div>'}).join("");
  $("#gcount").textContent=ids.length+" Jugadores";
- var host=game.host===uid;
+ var host=game.host===ME.u;
  $("#bs").hidden=!host;$("#bs").disabled=ids.length<2;
  msg("lm",host?(ids.length<2?"Comparte el código para que se unan al menos 2 personas.":""):"Esperando a que el anfitrión inicie…");
 }
 function renderVote(){
  go("voto");
  var box=$("#pl"),h="";
- Object.keys(players).forEach(function(i){if(i!==uid)h+='<button data-p="'+e(i)+'">'+AV+'<span class="disp">'+e(players[i].name)+'</span></button>'});
+ Object.keys(players).forEach(function(i){if(i!==ME.u)h+='<button data-p="'+e(i)+'">'+AV+'<span class="disp">'+e(players[i].name)+'</span></button>'});
  box.innerHTML=h;msg("vm","");
  box.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
   send({t:"guess",id:b.getAttribute("data-p")});box.innerHTML="";msg("vm","¡Listo! Esperando a los demás…")})});
@@ -420,20 +558,24 @@ function drawGraph(ids,W){
  var n=ids.length,R=105,cx=160,cy=140,P={},h='<svg viewBox="0 0 320 300" role="img" aria-label="Grafo de afinidad entre jugadores">';
  ids.forEach(function(id,i){var a=2*Math.PI*i/n-Math.PI/2;P[id]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
  ids.forEach(function(a,i){ids.forEach(function(b,j){
-  if(j<=i)return;var w=(W[a]&&W[a][b])||0;if(!w)return;var m=a===uid||b===uid;
-  h+='<line x1="'+P[a][0]+'" y1="'+P[a][1]+'" x2="'+P[b][0]+'" y2="'+P[b][1]+'" stroke="'+(m?"#cb962e":"#aabac9")+'" stroke-width="'+(1+w*1.6)+'" stroke-linecap="round" opacity="'+(m?1:.7)+'"/>'})});
- ids.forEach(function(id){h+='<circle cx="'+P[id][0]+'" cy="'+P[id][1]+'" r="20" fill="'+(id===uid?"#cb962e":"#c8d1d9")+'"/><text x="'+P[id][0]+'" y="'+(P[id][1]+38)+'" text-anchor="middle" font-size="13" fill="currentColor" font-family="Fraunces,serif" font-weight="900">'+e(players[id].name)+'</text>'});
+  if(j<=i)return;var w=(W[a]&&W[a][b])||0;if(!w)return;var m=a===ME.u||b===ME.u;
+  h+='<line x1="'+P[a][0]+'" y1="'+P[a][1]+'" x2="'+P[b][0]+'" y2="'+P[b][1]+'" stroke="'+(m?"#cb962e":"#aabac9")+'" stroke-width="'+(1+w*9)+'" stroke-linecap="round" opacity="'+(m?1:.7)+'"/>'})});
+ ids.forEach(function(id){h+='<circle cx="'+P[id][0]+'" cy="'+P[id][1]+'" r="20" fill="'+(id===ME.u?"#cb962e":"#c8d1d9")+'"/><text x="'+P[id][0]+'" y="'+(P[id][1]+38)+'" text-anchor="middle" font-size="13" fill="currentColor" font-family="Fraunces,serif" font-weight="900">'+e(players[id].name)+'</text>'});
  $("#graph").innerHTML=h+'</svg>';
 }
 function renderResult(){
  go("res");
- var ids=Object.keys(players),W=buildGraph(ids,answers),me=closest(W,uid),mine=players[uid]||{},g=mine.guess;
- $("#win").textContent=me&&players[me]?players[me].name:"—";
- var ok=!!me&&g===me,gain=10+(ok?10:0);
- $("#sub").textContent=me?"Coincidieron en "+W[uid][me]+" de "+QS.length+" respuestas."+(g?(ok?" ¡Acertaste tu apuesta!":" Tu apuesta era "+(players[g]?players[g].name:"—")+"."):""):"";
- if(!rec){rec=true;S.games.push(Date.now());S.coins+=gain;save();$("#hc").textContent="🪙 "+S.coins}
- $("#earn").textContent="+"+gain+" monedas 🪙";
- drawGraph(ids,W);
+ var ids=Object.keys(players),gr=buildGraph(ids,answers),cerca=gr.masCercanos(ME.u),g=(players[ME.u]||{}).guess;
+ var nom=function(i){return players[i]?players[i].name:"—"};
+ var ok=cerca.indexOf(g)>=0,me=ok?g:cerca[0],lineas=[];
+ $("#win").textContent=me?cerca.map(nom).join(" y "):"—";
+ if(me)lineas.push("Coincidieron en "+gr.coincidencias(ME.u,me)+" de "+QS.length+" respuestas ("+Math.round(gr.obtenerPeso(ME.u,me)*100)+"% de afinidad).");
+ else lineas.push("Esta vez nadie alcanzó la afinidad mínima contigo.");
+ if(g)lineas.push(ok?"✅ Tu predicción inicial era correcta: "+nom(g)+".":"❌ Tu predicción inicial no era correcta: elegiste a "+nom(g)+".");
+ $("#sub").style.whiteSpace="pre-line";
+ $("#sub").textContent=lineas.join("\n");
+ $("#earn").textContent="+10 monedas 🪙";
+ drawGraph(ids,gr.vertices);
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  var h="";for(var i=0;i<60;i++){
   h+='<i style="left:'+Math.random()*100+'%;animation-duration:'+(2.5+Math.random()*3)+'s;animation-delay:'+Math.random()*1.5+'s;transform:rotate('+Math.random()*180+'deg);opacity:'+(.5+Math.random()*.5)+'"></i>';
