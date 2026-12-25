@@ -197,7 +197,6 @@ a{color:inherit;cursor:pointer;text-decoration:underline}
 <h2 style="font-size:clamp(22px,4vw,30px)" id="qt"></h2>
 <div class="opts" id="opts"></div>
 <div class="msg" id="qm"></div>
-<div class="tm"><svg viewBox="0 0 60 50"><use href="#gift"/></svg><span><span id="sec">10</span> Segundos</span></div>
 </section>
 
 <section class="s" id="res">
@@ -505,7 +504,7 @@ function apply(s){
  G=s.code;game=s;QS=s.questions;players={};s.players.forEach(function(p){players[p.id]=p});
  if(s.status==="lobby"){if(seen!=="l"){seen="l";go("lobby")}renderLobby()}
  else if(s.status==="guess"&&seen!=="g"){seen="g";renderVote()}
- else if(s.status==="q"&&curQ!==s.q){curQ=s.q;seen="q";startQ(s.q,s.left)}
+ else if(s.status==="q"&&curQ!==s.q){curQ=s.q;seen="q";startQ(s.q)}
  else if(s.status==="q")msg("qm",$("#opts").classList.contains("sent")?"Respondieron "+s.answered+" de "+s.total+"…":"");
  else if(s.status==="done"&&seen!=="d"){seen="d";answers=s.answers||{};renderResult()}
 }
@@ -542,17 +541,16 @@ function renderVote(){
  box.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
   send({t:"guess",id:b.getAttribute("data-p")});box.innerHTML="";msg("vm","¡Listo! Esperando a los demás…")})});
 }
-function startQ(q,left){
+function startQ(q){
  go("preg");
- var Q=QS[q],t=Math.max(1,Math.ceil((left==null?10000:left)/1000)),sent=false,L="abcd",ob=$("#opts");
+ var Q=QS[q],sent=false,L="abcd",ob=$("#opts");
  ob.classList.remove("sent");
  $("#qt").innerHTML=(q+1)+".&nbsp; "+e(Q.q);
  ob.innerHTML=Q.o.map(function(o,i){return '<div class="opt"><b>'+L[i]+')</b><button data-i="'+i+'">'+e(o)+'</button></div>'}).join("");
- msg("qm","");$("#sec").textContent=t;
+ msg("qm","");
  ob.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
   if(sent)return;sent=true;ob.classList.add("sent");b.style.background="var(--gold)";
   send({t:"answer",i:+b.getAttribute("data-i")});msg("qm","Respuesta enviada. Esperando a los demás…")})});
- timer=setInterval(function(){t--;$("#sec").textContent=Math.max(t,0);if(t<=0)clearInterval(timer)},1000);
 }
 function drawGraph(ids,W){
  var n=ids.length,R=105,cx=160,cy=140,P={},h='<svg viewBox="0 0 320 300" role="img" aria-label="Grafo de afinidad entre jugadores">';

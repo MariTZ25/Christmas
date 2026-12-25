@@ -2,7 +2,7 @@
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const { WebSocketServer } = require("ws");
 const POSE = require("./pose");
-const PORT = process.env.PORT || 3000, QT = 10, MAXP = 8;
+const PORT = process.env.PORT || 3000, MAXP = 8;
 const SPIN_MS = Number(process.env.SPIN_MS) || 6500;
 
 // ===== Bancos de preguntas (edítalos aquí; cada pregunta lleva 4 opciones) =====
@@ -36,8 +36,15 @@ const sociabilidad = [
 
 const BANCOS = [music, impulsivo, sociabilidad], PER_BANK = 2;
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-// 2 preguntas distintas de cada banco, en el orden: música, impulsividad, sociabilidad.
-const pickQuestions = () => BANCOS.flatMap(b => shuffle(b).slice(0, PER_BANK).map(x => ({ q: x.p1, o: x.o })));
+// 2 preguntas de cada banco, en el orden: música, impulsividad, sociabilidad.
+// Primero salen las que ningún jugador de la sala ha visto. Si ya no quedan, vuelven las más antiguas.
+const clave = t => t.toLowerCase().replace(/[^a-záéíóúüñ0-9]/g, "");
+// Si una pregunta quedó escrita dos veces en los bancos, solo cuenta una.
+const sinRepetir = BANCOS.map((b, i) => { const antes = new Set(BANCOS.slice(0, i).flat().map(x => clave(x.p1))); return [...new Map(b.map(x => [clave(x.p1), x])).values()].filter(x => !antes.has(clave(x.p1))); });
+const pickQuestions = users => sinRepetir.flatMap(b => shuffle(b).map(x => {
+  const veces = users.map(u => (DB.users[u].seen || {})[x.p1] || 0);
+  return { x, n: veces.filter(Boolean).length, last: Math.max(0, ...veces) };
+}).sort((a, c) => a.n - c.n || a.last - c.last).slice(0, PER_BANK).map(({ x }) => ({ q: x.p1, o: x.o })));
 
 
 // ===== Almacenamiento =====
@@ -125,7 +132,6 @@ function pub(r) {
     players: r.order.map(i => ({ id: i, name: r.p[i].name, guess: r.p[i].guess })),
     answered: L.filter(i => r.ans[i]["q" + r.q] !== undefined).length, total: L.length
   };
-  if (r.status === "q") o.left = Math.max(0, QT * 1000 - (Date.now() - r.t0));
   if (r.status === "done") o.answers = r.ans;
   return o;
 }
@@ -133,7 +139,10 @@ function bc(r) {
   const m = JSON.stringify({ t: "state", s: pub(r) });
   live(r).forEach(i => { const w = r.p[i].ws; if (w.readyState === 1) w.send(m); });
 }
-function startQ(r) { r.status = "q"; r.t0 = Date.now(); clearTimeout(r.tm); r.tm = setTimeout(() => nextQ(r), QT * 1000 + 300); bc(r); }
+function startQ(r) {
+  // Se anota como vista apenas aparece en pantalla.
+  live(r).forEach(u => { const x = DB.users[u]; if (x) { (x.seen || (x.seen = {}))[r.qs[r.q].q] = Date.now(); persist(u); } });
+  r.status = "q"; bc(r); } // sin reloj: check() avanza cuando todos responden
 function nextQ(r) {
   if (r.status !== "q") return;
   clearTimeout(r.tm);
@@ -294,7 +303,7 @@ wss.on("connection", (ws, req) => {
       case "create": {
         if (r) return;
         if (rooms.size > 500) return err("El servidor está lleno, intenta en un rato.");
-        const room = { qs: pickQuestions(), code: newCode(rooms), host: u0, status: "lobby", q: -1, order: [], p: {}, ans: {}, t0: 0, tm: null };
+        const room = { qs: [], code: newCode(rooms), host: u0, status: "lobby", q: -1, order: [], p: {}, ans: {}, t0: 0, tm: null };
         rooms.set(room.code, room); join(room); bc(r); break;
       }
       case "join": {
@@ -306,7 +315,7 @@ wss.on("connection", (ws, req) => {
         if (room.order.length >= MAXP) return err("La ronda está llena.");
         join(room); bc(r); break;
       }
-      case "start": if (r && r.host === u0 && r.status === "lobby" && live(r).length >= 2) { r.status = "guess"; bc(r); } break;
+      case "start": if (r && r.host === u0 && r.status === "lobby" && live(r).length >= 2) { r.qs = pickQuestions(live(r)); r.status = "guess"; bc(r); } break;
       case "guess": if (r && r.status === "guess" && d.id !== u0 && r.p[d.id]) { r.p[u0].guess = d.id; check(r); } break;
       case "answer": {
         if (!r || r.status !== "q") return;
